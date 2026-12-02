@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A3304F"/>
+      <stop offset="1" stop-color="#6E1631"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- Shadow, then the receipt with a torn bottom edge -->
+  <path d="M336 200 h352 a32 32 0 0 1 32 32 v588 l-51 -30 -51 30 -51 -30 -51 30 -51 -30 -51 30 -51 -30 -51 30 v-588 a32 32 0 0 1 32 -32z" fill="#3A0716" opacity="0.22" transform="translate(0 16)"/>
+  <path d="M336 200 h352 a32 32 0 0 1 32 32 v588 l-51 -30 -51 30 -51 -30 -51 30 -51 -30 -51 30 -51 -30 -51 30 v-588 a32 32 0 0 1 32 -32z" fill="#FFFFFF"/>
+  <rect x="376" y="290" width="272" height="28" rx="14" fill="#EBDCE0"/>
+  <rect x="376" y="370" width="200" height="28" rx="14" fill="#EBDCE0"/>
+  <rect x="376" y="450" width="236" height="28" rx="14" fill="#EBDCE0"/>
+  <rect x="376" y="560" width="272" height="8" rx="4" fill="#EBDCE0"/>
+  <rect x="376" y="620" width="120" height="36" rx="18" fill="#8C2340"/>
+  <rect x="560" y="620" width="88" height="36" rx="18" fill="#8C2340"/>
+</svg>

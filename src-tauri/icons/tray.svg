@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="lines">
+      <rect width="64" height="64" fill="#fff"/>
+      <g fill="#000">
+        <rect x="21" y="14" width="22" height="4" rx="2"/>
+        <rect x="21" y="23" width="15" height="4" rx="2"/>
+        <rect x="21" y="34" width="9" height="5" rx="2.5"/>
+        <rect x="35" y="34" width="8" height="5" rx="2.5"/>
+      </g>
+    </mask>
+  </defs>
+  <path mask="url(#lines)" d="M17 4 h30 a4 4 0 0 1 4 4 v52 l-4.75 -3 -4.75 3 -4.75 -3 -4.75 3 -4.75 -3 -4.75 3 -4.75 -3 -4.75 3 v-52 a4 4 0 0 1 4 -4z"/>
+</svg>

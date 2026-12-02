@@ -1,0 +1,73 @@
+/* Always white paper and black ink, whatever the app theme. */
+.paper {
+  width: calc(var(--dots) + 2 * var(--margin));
+  padding: 28px var(--margin) 36px;
+  background: #fff;
+  color: #000;
+  box-shadow: var(--shadow-lg);
+  border-radius: 3px 3px 0 0;
+  /* Torn edge at the bottom. */
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px
+      repeat-x;
+}
+
+.paper > * {
+  width: var(--dots);
+}
+
+.text {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.line {
+  display: flex;
+}
+
+.line span {
+  white-space: pre;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.underline {
+  text-decoration: underline;
+}
+
+.reverse {
+  background: #000;
+  color: #fff;
+}
+
+.paper img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Smooth when scaled down so text stays legible, sharp dots when zoomed in. */
+.crisp img {
+  image-rendering: pixelated;
+}
+
+.cut {
+  height: 0;
+  margin: 18px 0;
+  border-top: 2px dashed #d4d4d8;
+}
+
+.note {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-size: 18px;
+  text-align: center;
+}

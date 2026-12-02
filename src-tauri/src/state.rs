@@ -1,0 +1,50 @@
+use std::sync::{Mutex, MutexGuard};
+
+use crate::{config::Config, jobs::JobStore, printer::Printer, printer::Status};
+
+/// Application state shared by commands, the HTTP server and the UI.
+#[derive(Default)]
+pub struct AppState {
+    config: Mutex<Config>,
+    status: Mutex<Status>,
+    jobs: Mutex<JobStore>,
+    pub printer: Printer,
+}
+
+impl AppState {
+    pub fn new(config: Config) -> Self {
+        Self {
+            config: Mutex::new(config),
+            ..Default::default()
+        }
+    }
+
+    pub fn config(&self) -> Config {
+        lock(&self.config).clone()
+    }
+
+    /// Apply `change` to the settings and return the result.
+    pub fn update_config(&self, change: impl FnOnce(&mut Config)) -> Config {
+        let mut config = lock(&self.config);
+        change(&mut config);
+        config.clone()
+    }
+
+    pub fn status(&self) -> Status {
+        lock(&self.status).clone()
+    }
+
+    pub fn set_status(&self, status: Status) {
+        *lock(&self.status) = status;
+    }
+
+    pub fn jobs(&self) -> MutexGuard<'_, JobStore> {
+        lock(&self.jobs)
+    }
+}
+
+/// Lock a mutex, recovering the data if another thread panicked while
+/// holding it (the state stays usable).
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|e| e.into_inner())
+}
