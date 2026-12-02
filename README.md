@@ -29,7 +29,9 @@ screen, ready to check, zoom in on and save as an image.
 - 💾 **Easy to share.** Save any ticket as a PNG and attach it to an email, a
   spec or a bug report.
 - 🔌 **Always ready.** Closing the window (⌘Q, ⌘W, Alt+F4) keeps the printer
-  running in the menu bar. Quit it from the tray menu.
+  running in the menu bar. Quit it from the tray menu. Turn on **Open at
+  login** in the settings (⚙️) to start it quietly in the menu bar every
+  morning.
 
 <table>
   <tr>
@@ -74,8 +76,8 @@ Download the latest version from the
 
 - **Any distribution:** download the `.AppImage`, make it executable
   (`chmod +x ./*.AppImage`) and run it.
-- **Ubuntu / Debian:** `sudo apt install ./navbar-printer_*_amd64.deb`
-- **Fedora:** `sudo dnf install ./navbar-printer-*.rpm`
+- **Ubuntu / Debian:** `sudo apt install ./Navbar.Printer_*_amd64.deb`
+- **Fedora:** `sudo dnf install ./Navbar.Printer-*.rpm`
 
 ## Get started in 3 steps
 
@@ -208,15 +210,15 @@ The app icon is drawn in `app-icon.svg`; regenerate the platform icons with
 <details>
 <summary><strong>Main libraries</strong></summary>
 
-| Purpose            | Library                                                                                         |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| Desktop shell      | Tauri 2 + official plugins (store, single-instance, log, opener), tauri-nspanel (macOS popover) |
-| HTTP server / CORS | axum, tower-http                                                                                |
-| XML / images       | quick-xml, image, base64                                                                        |
-| Rust → TS types    | ts-rs                                                                                           |
-| UI                 | React 19, lucide-react (icons), sonner (toasts)                                                 |
-| Zoom & pan         | @panzoom/panzoom                                                                                |
-| Tooling            | Vite, Vitest + Testing Library, ESLint, Prettier, TypeScript                                    |
+| Purpose            | Library                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Desktop shell      | Tauri 2 + official plugins (store, single-instance, log, opener, autostart), tauri-nspanel (macOS popover) |
+| HTTP server / CORS | axum, tower-http                                                                                           |
+| XML / images       | quick-xml, image, base64                                                                                   |
+| Rust → TS types    | ts-rs                                                                                                      |
+| UI                 | React 19, lucide-react (icons), sonner (toasts)                                                            |
+| Zoom & pan         | @panzoom/panzoom                                                                                           |
+| Tooling            | Vite, Vitest + Testing Library, ESLint, Prettier, TypeScript                                               |
 
 Dependabot opens weekly update PRs for npm, Cargo and GitHub Actions.
 

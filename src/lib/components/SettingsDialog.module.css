@@ -128,3 +128,24 @@
 .error {
   color: var(--red);
 }
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.toggle span {
+  display: flex;
+  flex-direction: column;
+}
+
+.toggle strong {
+  font-size: 13px;
+}
+
+.toggle small {
+  font-size: 12.5px;
+}

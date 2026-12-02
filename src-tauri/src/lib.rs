@@ -17,8 +17,12 @@ mod state;
 mod ui;
 
 use tauri::{Manager, RunEvent, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
 
 use crate::{printer::Printer, state::AppState, ui::popover::POPOVER, ui::window::MAIN};
+
+/// Passed by the login item, so the app starts quietly in the tray.
+const AUTOSTART_ARG: &str = "--autostart";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -38,6 +42,11 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_store::Builder::new().build())
+        // "Open at login", toggled from the settings dialog.
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![AUTOSTART_ARG]),
+        ))
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             commands::get_snapshot,
@@ -55,6 +64,13 @@ pub fn run() {
             app.set_menu(ui::menu::create(&handle)?)?;
             ui::popover::create(&handle)?;
             ui::tray::create(&handle)?;
+            // The main window starts hidden (tauri.conf.json): show it,
+            // unless the app was started at login.
+            if std::env::args().any(|arg| arg == AUTOSTART_ARG) {
+                ui::window::hide(&handle);
+            } else {
+                ui::window::show(&handle);
+            }
             tauri::async_runtime::spawn(async move {
                 Printer::sync(&handle).await;
             });

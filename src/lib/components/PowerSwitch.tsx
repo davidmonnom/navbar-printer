@@ -27,7 +27,7 @@ export function PowerSwitch({ printer }: { printer: Printer }) {
       <input
         type="checkbox"
         role="switch"
-        className={styles.switch}
+        className="switch"
         checked={status.online}
         onChange={(e) => toggle(e.currentTarget.checked)}
       />

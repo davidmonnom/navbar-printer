@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import type { Paper } from "../api";
+import { api, type Paper } from "../api";
 import type { Printer } from "../usePrinter";
 import styles from "./SettingsDialog.module.css";
 
@@ -101,6 +101,8 @@ function SettingsForm({ printer, onClose }: Omit<Props, "open">) {
         <small className="muted">Leave it at 8008 unless another app already uses it.</small>
       </div>
 
+      <OpenAtLogin />
+
       {error && <p className={`small ${styles.error}`}>{error}</p>}
 
       <footer>
@@ -112,5 +114,41 @@ function SettingsForm({ printer, onClose }: Omit<Props, "open">) {
         </button>
       </footer>
     </form>
+  );
+}
+
+/** Applied right away, like a system setting; not part of the Save button. */
+function OpenAtLogin() {
+  const [enabled, setEnabled] = useState<boolean>();
+
+  useEffect(() => {
+    api.openAtLogin().then(setEnabled, () => setEnabled(false));
+  }, []);
+
+  const toggle = async (value: boolean) => {
+    setEnabled(value);
+    try {
+      await api.setOpenAtLogin(value);
+    } catch (e) {
+      setEnabled(!value);
+      toast.error(`Could not change this setting: ${e}`);
+    }
+  };
+
+  return (
+    <label className={styles.toggle}>
+      <span>
+        <strong>Open at login</strong>
+        <small className="muted">Start the printer in the menu bar when you log in.</small>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="switch"
+        checked={enabled ?? false}
+        disabled={enabled === undefined}
+        onChange={(e) => toggle(e.currentTarget.checked)}
+      />
+    </label>
   );
 }

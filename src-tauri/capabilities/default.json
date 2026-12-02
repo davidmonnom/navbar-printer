@@ -3,5 +3,10 @@
   "identifier": "default",
   "description": "Capabilities for the main window and the tray popover",
   "windows": ["main", "popover"],
-  "permissions": ["core:default", "core:window:allow-start-dragging", "log:default"]
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "log:default",
+    "autostart:default"
+  ]
 }
