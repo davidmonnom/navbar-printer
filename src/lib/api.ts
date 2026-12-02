@@ -4,18 +4,21 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import * as autostart from "@tauri-apps/plugin-autostart";
 import type { Config } from "./bindings/Config";
+import type { Fault } from "./bindings/Fault";
 import type { Job } from "./bindings/Job";
 import type { Paper } from "./bindings/Paper";
 import type { Snapshot } from "./bindings/Snapshot";
 import type { Status } from "./bindings/Status";
 
-export type { Config, Job, Paper, Snapshot, Status };
+export type { Config, Fault, Job, Paper, Snapshot, Status };
 export type { Segment } from "./bindings/Segment";
 
 export const api = {
   snapshot: () => invoke<Snapshot>("get_snapshot"),
   updateConfig: (port: number, paper: Paper) => invoke<Status>("update_config", { port, paper }),
   setOnline: (online: boolean) => invoke<Status>("set_online", { online }),
+  /** Simulate a printer fault, or stop with `null`. */
+  setSimulation: (fault: Fault | null) => invoke<Status>("set_simulation", { fault }),
   clearJobs: () => invoke<void>("clear_jobs"),
   /** Saves the ticket image to Downloads and returns its path. */
   saveReceiptImage: (id: number) => invoke<string>("save_receipt_image", { id }),

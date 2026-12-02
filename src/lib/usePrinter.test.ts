@@ -5,13 +5,21 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Job, Snapshot, Status } from "./api";
 import { usePrinter } from "./usePrinter";
 
-const status: Status = { online: true, port: 8008, error: null, addresses: ["192.168.1.5"] };
+const status: Status = {
+  online: true,
+  port: 8008,
+  error: null,
+  addresses: ["192.168.1.5"],
+  simulation: null,
+};
 
 const job = (id: number): Job => ({
   id,
   receivedAt: 0,
   path: "/cgi-bin/epos/service.cgi",
   success: true,
+  code: "",
+  simulated: null,
   segments: [{ type: "cut" }],
   warnings: [],
   xml: "",
@@ -27,6 +35,8 @@ function mockBackend(jobs: Job[] = []) {
           return snapshot;
         case "set_online":
           return { ...status, online: (args as { online: boolean }).online };
+        case "set_simulation":
+          return { ...status, simulation: (args as { fault: Status["simulation"] }).fault };
       }
     },
     { shouldMockEvents: true },
@@ -64,5 +74,16 @@ describe("usePrinter", () => {
     await act(() => result.current.setOnline(false));
     expect(result.current.status.online).toBe(false);
     expect(result.current.config.online).toBe(false);
+  });
+
+  it("starts and stops a simulation", async () => {
+    mockBackend();
+    const { result } = renderHook(() => usePrinter());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    await act(() => result.current.simulate("paperEnd"));
+    expect(result.current.status.simulation).toBe("paperEnd");
+    await act(() => result.current.simulate(null));
+    expect(result.current.status.simulation).toBeNull();
   });
 });

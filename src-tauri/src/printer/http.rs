@@ -16,8 +16,22 @@ use tower_http::cors::{Any, CorsLayer};
 /// `/printer/x/cgi-bin/epos/service.cgi` are accepted too.
 pub const EPOS_PATH: &str = "/cgi-bin/epos/service.cgi";
 
-/// Handles one print request: `(path, xml) -> SOAP reply`.
-pub type PrintHandler = Arc<dyn Fn(&str, &str) -> String + Send + Sync>;
+/// One ePOS-Print request.
+pub struct PrintRequest<'a> {
+    pub path: &'a str,
+    /// The `timeout` query parameter (milliseconds), if any.
+    pub timeout: Option<Duration>,
+    pub xml: &'a str,
+}
+
+/// The SOAP reply, sent after `delay`.
+pub struct PrintReply {
+    pub body: String,
+    pub delay: Duration,
+}
+
+/// Handles one print request.
+pub type PrintHandler = Arc<dyn Fn(PrintRequest<'_>) -> PrintReply + Send + Sync>;
 
 pub fn router(on_print: PrintHandler) -> Router {
     // Browsers (e.g. Odoo PoS) call the printer cross-origin, and from a
@@ -45,8 +59,29 @@ async fn print(State(on_print): State<PrintHandler>, uri: Uri, body: Bytes) -> R
         return StatusCode::NOT_FOUND.into_response();
     }
     let xml = String::from_utf8_lossy(&body);
-    let reply = on_print(uri.path(), &xml);
-    ([(header::CONTENT_TYPE, "text/xml; charset=utf-8")], reply).into_response()
+    let reply = on_print(PrintRequest {
+        path: uri.path(),
+        timeout: request_timeout(uri.query()),
+        xml: &xml,
+    });
+    if !reply.delay.is_zero() {
+        tokio::time::sleep(reply.delay).await;
+    }
+    (
+        [(header::CONTENT_TYPE, "text/xml; charset=utf-8")],
+        reply.body,
+    )
+        .into_response()
+}
+
+/// The `timeout` query parameter, in milliseconds, as sent by the Epson SDK
+/// (`service.cgi?devid=local_printer&timeout=60000`).
+fn request_timeout(query: Option<&str>) -> Option<Duration> {
+    query?
+        .split('&')
+        .find_map(|pair| pair.strip_prefix("timeout="))
+        .and_then(|ms| ms.parse().ok())
+        .map(Duration::from_millis)
 }
 
 #[cfg(test)]
@@ -56,7 +91,10 @@ mod tests {
     use tower::ServiceExt;
 
     fn app() -> Router {
-        router(Arc::new(|path, xml| format!("{path}|{xml}")))
+        router(Arc::new(|req| PrintReply {
+            body: format!("{}|{}|{:?}", req.path, req.xml, req.timeout),
+            delay: Duration::ZERO,
+        }))
     }
 
     async fn body(res: Response) -> String {
@@ -77,7 +115,34 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(res.status(), StatusCode::OK);
-        assert_eq!(body(res).await, "/printer/a/cgi-bin/epos/service.cgi|<x/>");
+        assert_eq!(
+            body(res).await,
+            "/printer/a/cgi-bin/epos/service.cgi|<x/>|None"
+        );
+    }
+
+    #[test]
+    fn reads_the_timeout_parameter() {
+        assert_eq!(
+            request_timeout(Some("devid=local_printer&timeout=60000")),
+            Some(Duration::from_secs(60))
+        );
+        assert_eq!(request_timeout(Some("devid=local_printer")), None);
+        assert_eq!(request_timeout(Some("timeout=abc")), None);
+        assert_eq!(request_timeout(None), None);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn waits_before_replying() {
+        let app = router(Arc::new(|_| PrintReply {
+            body: String::new(),
+            delay: Duration::from_secs(5),
+        }));
+        let start = tokio::time::Instant::now();
+        app.oneshot(Request::post(EPOS_PATH).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert!(start.elapsed() >= Duration::from_secs(5));
     }
 
     #[tokio::test]

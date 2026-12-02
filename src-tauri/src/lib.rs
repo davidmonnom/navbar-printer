@@ -52,6 +52,7 @@ pub fn run() {
             commands::get_snapshot,
             commands::update_config,
             commands::set_online,
+            commands::set_simulation,
             commands::clear_jobs,
             commands::save_receipt_image,
             commands::open_main_window,

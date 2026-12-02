@@ -52,6 +52,12 @@
   flex: 1;
 }
 
+.simulating {
+  background: var(--amber-soft);
+  border-bottom-color: var(--amber-border);
+  color: var(--amber);
+}
+
 .layout {
   flex: 1;
   min-height: 0;

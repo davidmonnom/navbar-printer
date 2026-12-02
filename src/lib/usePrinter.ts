@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, on, type Config, type Job, type Paper, type Status } from "./api";
+import { api, on, type Config, type Fault, type Job, type Paper, type Status } from "./api";
 
 /** Must match `CAPACITY` in `src-tauri/src/jobs.rs`. */
 const MAX_JOBS = 100;
 
 const INITIAL_CONFIG: Config = { port: 8008, paper: "80mm", online: true };
-const INITIAL_STATUS: Status = { online: false, port: 8008, error: null, addresses: [] };
+const INITIAL_STATUS: Status = {
+  online: false,
+  port: 8008,
+  error: null,
+  addresses: [],
+  simulation: null,
+};
 
 export interface Printer {
   config: Config;
@@ -19,6 +25,8 @@ export interface Printer {
   /** Rejects with a user-facing message when the settings are invalid. */
   updateConfig: (port: number, paper: Paper) => Promise<Status>;
   clear: () => Promise<void>;
+  /** Simulate a printer fault, or stop with `null`. */
+  simulate: (fault: Fault | null) => Promise<void>;
 }
 
 /** Mirror of the backend printer state, kept in sync through events. */
@@ -66,5 +74,19 @@ export function usePrinter(): Printer {
 
   const clear = useCallback(() => api.clearJobs(), []);
 
-  return { config, status, jobs, last: jobs.at(-1), ready, setOnline, updateConfig, clear };
+  const simulate = useCallback(async (fault: Fault | null) => {
+    setStatus(await api.setSimulation(fault));
+  }, []);
+
+  return {
+    config,
+    status,
+    jobs,
+    last: jobs.at(-1),
+    ready,
+    setOnline,
+    updateConfig,
+    clear,
+    simulate,
+  };
 }

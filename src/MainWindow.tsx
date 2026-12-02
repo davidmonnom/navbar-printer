@@ -1,14 +1,15 @@
-import { Settings, TriangleAlert } from "lucide-react";
+import { FlaskConical, Settings, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Toaster } from "sonner";
 import styles from "./MainWindow.module.css";
 import { AddressCard } from "./lib/components/AddressCard";
 import { PowerSwitch } from "./lib/components/PowerSwitch";
 import { SettingsDialog } from "./lib/components/SettingsDialog";
+import { SimulateMenu } from "./lib/components/SimulateMenu";
 import { TicketList } from "./lib/components/TicketList";
 import { TicketView } from "./lib/components/TicketView";
 import { Welcome } from "./lib/components/Welcome";
-import { printerAddress } from "./lib/format";
+import { FAULTS, printerAddress } from "./lib/format";
 import { usePrinter } from "./lib/usePrinter";
 
 /** Main window. */
@@ -36,6 +37,7 @@ export function MainWindow() {
           <span data-tauri-drag-region>Navbar Printer</span>
         </div>
         <div className={styles.actions}>
+          <SimulateMenu printer={printer} />
           <PowerSwitch printer={printer} />
           <button
             className="icon-btn"
@@ -54,6 +56,19 @@ export function MainWindow() {
           <span>{printer.status.error}</span>
           <button className="btn btn-sm" onClick={() => setSettingsOpen(true)}>
             Open settings
+          </button>
+        </div>
+      )}
+
+      {printer.status.simulation && (
+        <div className={`${styles.banner} ${styles.simulating}`} role="status">
+          <FlaskConical size={18} />
+          <span>
+            Simulating “{FAULTS[printer.status.simulation].label}”.{" "}
+            {FAULTS[printer.status.simulation].effect}
+          </span>
+          <button className="btn btn-sm" onClick={() => printer.simulate(null)}>
+            Stop simulation
           </button>
         </div>
       )}

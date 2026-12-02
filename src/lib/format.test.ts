@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { Job, Status } from "./api";
-import { allAddresses, formatTime, jobProblems, jobTitle, printerAddress } from "./format";
+import {
+  allAddresses,
+  formatTime,
+  jobProblems,
+  jobTitle,
+  printerAddress,
+  statusTone,
+} from "./format";
 
 const status = (addresses: string[]): Status => ({
   online: true,
   port: 8008,
   error: null,
   addresses,
+  simulation: null,
 });
 
 const job = (overrides: Partial<Job> = {}): Job => ({
@@ -14,6 +22,8 @@ const job = (overrides: Partial<Job> = {}): Job => ({
   receivedAt: 0,
   path: "/cgi-bin/epos/service.cgi",
   success: true,
+  code: "",
+  simulated: null,
   segments: [{ type: "cut" }],
   warnings: [],
   xml: "",
@@ -51,5 +61,19 @@ describe("formatTime", () => {
     const now = new Date(2026, 0, 2, 15, 0);
     expect(formatTime(new Date(2026, 0, 2, 9, 30).getTime(), now)).toMatch(/^Today at /);
     expect(formatTime(new Date(2026, 0, 1, 9, 30).getTime(), now)).not.toMatch(/^Today/);
+  });
+});
+
+describe("simulated faults", () => {
+  it("explains why a ticket was refused", () => {
+    const refused = job({ success: false, code: "EPTR_REC_EMPTY", simulated: "paperEnd" });
+    expect(jobTitle(refused)).toBe("Ticket #3");
+    expect(jobProblems(refused)[0]).toContain("Out of paper");
+    expect(jobProblems(refused)[0]).toContain("EPTR_REC_EMPTY");
+  });
+
+  it("shows a simulating status", () => {
+    expect(statusTone({ ...status([]), simulation: "slow" })).toBe("simulating");
+    expect(statusTone({ ...status([]), online: false, simulation: "slow" })).toBe("off");
   });
 });

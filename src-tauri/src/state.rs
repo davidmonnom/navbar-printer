@@ -1,6 +1,10 @@
 use std::sync::{Mutex, MutexGuard};
 
-use crate::{config::Config, jobs::JobStore, printer::Printer, printer::Status};
+use crate::{
+    config::Config,
+    jobs::JobStore,
+    printer::{simulation::Fault, Printer, Status},
+};
 
 /// Application state shared by commands, the HTTP server and the UI.
 #[derive(Default)]
@@ -8,6 +12,8 @@ pub struct AppState {
     config: Mutex<Config>,
     status: Mutex<Status>,
     jobs: Mutex<JobStore>,
+    /// Not saved: every launch starts with a working printer.
+    simulation: Mutex<Option<Fault>>,
     pub printer: Printer,
 }
 
@@ -36,6 +42,14 @@ impl AppState {
 
     pub fn set_status(&self, status: Status) {
         *lock(&self.status) = status;
+    }
+
+    pub fn simulation(&self) -> Option<Fault> {
+        *lock(&self.simulation)
+    }
+
+    pub fn set_simulation(&self, fault: Option<Fault>) {
+        *lock(&self.simulation) = fault;
     }
 
     pub fn jobs(&self) -> MutexGuard<'_, JobStore> {

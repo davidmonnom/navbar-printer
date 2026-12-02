@@ -4,7 +4,7 @@ import styles from "./PopoverWindow.module.css";
 import { api } from "./lib/api";
 import { Receipt } from "./lib/components/Receipt";
 import { StatusDot } from "./lib/components/StatusDot";
-import { formatTime, hasImage, jobTitle, printerAddress, statusTone } from "./lib/format";
+import { FAULTS, formatTime, hasImage, jobTitle, printerAddress, statusTone } from "./lib/format";
 import { paperWidth } from "./lib/receipt/layout";
 import { useElementWidth } from "./lib/useElementWidth";
 import { usePrinter } from "./lib/usePrinter";
@@ -25,7 +25,9 @@ export function PopoverWindow() {
   }, [last?.id]);
 
   const statusText = status.online
-    ? printerAddress(status)
+    ? status.simulation
+      ? `Simulating: ${FAULTS[status.simulation].label}`
+      : printerAddress(status)
     : status.error
       ? "Could not start"
       : "Printer off";

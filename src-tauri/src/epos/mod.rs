@@ -8,4 +8,4 @@ mod raster;
 mod response;
 
 pub use document::{parse, Document, Segment};
-pub use response::{reply, ErrorCode};
+pub use response::{Answer, ErrorCode};

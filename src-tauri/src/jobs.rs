@@ -8,7 +8,10 @@ use std::{
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::epos::{Document, Segment};
+use crate::{
+    epos::{Answer, Document, Segment},
+    printer::simulation::Fault,
+};
 
 /// How many jobs are kept.
 const CAPACITY: usize = 100;
@@ -26,6 +29,10 @@ pub struct Job {
     pub path: String,
     /// Whether the job was accepted (reported back to the PoS).
     pub success: bool,
+    /// Error code sent back to the PoS; empty on success.
+    pub code: String,
+    /// The fault simulated when the job arrived, if any.
+    pub simulated: Option<Fault>,
     pub segments: Vec<Segment>,
     pub warnings: Vec<String>,
     /// Raw request body.
@@ -45,14 +52,23 @@ pub struct JobStore {
 }
 
 impl JobStore {
-    /// Record a parsed request and return the new job.
-    pub fn add(&mut self, path: &str, xml: &str, doc: Document) -> Job {
+    /// Record a parsed request and the answer it got; return the new job.
+    pub fn add(
+        &mut self,
+        path: &str,
+        xml: &str,
+        doc: Document,
+        answer: Answer,
+        simulated: Option<Fault>,
+    ) -> Job {
         self.last_id += 1;
         let job = Job {
             id: self.last_id,
             received_at: now_ms(),
             path: path.to_string(),
-            success: doc.error.is_none(),
+            success: answer.error.is_none(),
+            code: answer.code().to_string(),
+            simulated,
             segments: doc.segments,
             warnings: doc.warnings,
             xml: xml.to_string(),
@@ -95,6 +111,25 @@ fn now_ms() -> u64 {
 mod tests {
     use super::*;
 
+    fn add(store: &mut JobStore, path: &str, xml: &str, doc: Document) -> Job {
+        store.add(path, xml, doc, Answer::success(), None)
+    }
+
+    #[test]
+    fn records_the_answer() {
+        let mut store = JobStore::default();
+        let job = store.add(
+            "/",
+            "",
+            Document::default(),
+            Answer::failure(crate::epos::ErrorCode::RecEmpty),
+            Some(Fault::PaperEnd),
+        );
+        assert!(!job.success);
+        assert_eq!(job.code, "EPTR_REC_EMPTY");
+        assert_eq!(job.simulated, Some(Fault::PaperEnd));
+    }
+
     fn doc_with_png() -> Document {
         Document {
             last_png: Some(vec![1, 2, 3]),
@@ -105,8 +140,8 @@ mod tests {
     #[test]
     fn ids_increase_and_images_are_kept() {
         let mut store = JobStore::default();
-        let a = store.add("/a", "<a/>", Document::default());
-        let b = store.add("/b", "<b/>", doc_with_png());
+        let a = add(&mut store, "/a", "<a/>", Document::default());
+        let b = add(&mut store, "/b", "<b/>", doc_with_png());
         assert_eq!((a.id, b.id), (1, 2));
         assert!(store.image(a.id).is_none());
         assert_eq!(store.image(b.id), Some(&[1, 2, 3][..]));
@@ -116,7 +151,7 @@ mod tests {
     fn keeps_only_the_latest_jobs() {
         let mut store = JobStore::default();
         for _ in 0..CAPACITY + 5 {
-            store.add("/", "", Document::default());
+            add(&mut store, "/", "", Document::default());
         }
         let jobs = store.list();
         assert_eq!(jobs.len(), CAPACITY);
@@ -126,9 +161,9 @@ mod tests {
     #[test]
     fn clear_keeps_numbering() {
         let mut store = JobStore::default();
-        store.add("/", "", Document::default());
+        add(&mut store, "/", "", Document::default());
         store.clear();
         assert!(store.list().is_empty());
-        assert_eq!(store.add("/", "", Document::default()).id, 2);
+        assert_eq!(add(&mut store, "/", "", Document::default()).id, 2);
     }
 }

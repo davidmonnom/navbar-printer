@@ -94,6 +94,29 @@ Download the latest version from the
 > settings (⚙️) you can also change the port and the paper width (80 or 58 mm),
 > or turn the printer off.
 
+## Simulate printer problems
+
+Want to see what the cashier sees when the printer runs out of paper? Click
+**Simulate** at the top of the window (or _Simulate a Problem_ in the menu bar
+icon's menu) and pick a problem. Until you stop it, the printer answers every
+request like a real Epson printer in that state:
+
+| Problem             | What the Point of Sale receives                       |
+| ------------------- | ----------------------------------------------------- |
+| Out of paper        | Error `EPTR_REC_EMPTY` (status: offline, paper end)   |
+| Cover open          | Error `EPTR_COVER_OPEN` (status: offline, cover open) |
+| Paper cutter jammed | Error `EPTR_CUTTER` (status: offline, cutter error)   |
+| Printer offline     | Error `EX_TIMEOUT` once the request times out         |
+| Wrong device ID     | Error `DeviceNotFound`                                |
+| Slow printing       | Success, after 5 seconds                              |
+
+Refused tickets still appear in the list, marked with the error that was sent.
+The simulation stops when you quit the app. To make the printer unreachable,
+turn it off with the switch at the top.
+
+Error codes and status bits are those of the Epson ePOS SDK. The `timeout`
+request parameter is honored (in milliseconds, up to 30 seconds).
+
 ---
 
 ## For developers

@@ -10,7 +10,7 @@ use crate::{
     error::{Error, Result},
     events,
     jobs::Job,
-    printer::{Printer, Status},
+    printer::{simulation::Fault, Printer, Status},
     state::AppState,
     ui,
 };
@@ -52,6 +52,12 @@ pub async fn set_online(app: AppHandle, online: bool) -> Result<Status> {
     let config = app.state::<AppState>().update_config(|c| c.online = online);
     config::save(&app, &config)?;
     Ok(Printer::sync(&app).await)
+}
+
+/// Simulate a printer fault, or stop with `None`.
+#[tauri::command]
+pub fn set_simulation(app: AppHandle, fault: Option<Fault>) -> Status {
+    Printer::simulate(&app, fault)
 }
 
 #[tauri::command]
