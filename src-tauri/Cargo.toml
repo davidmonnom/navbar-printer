@@ -1,0 +1,38 @@
+[package]
+name = "navbar-printer"
+version = "0.1.0"
+description = "Epson ePOS-Print printer simulator"
+edition = "2021"
+
+[lib]
+name = "navbar_printer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-log = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-store = "2"
+axum = "0.8"
+base64 = "0.23"
+image = { version = "0.25", default-features = false, features = ["png"] }
+local-ip-address = "0.6"
+log = "0.4"
+quick-xml = "0.42"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["net", "sync"] }
+tower-http = { version = "0.7", features = ["cors"] }
+ts-rs = "12"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tauri-nspanel = "2.1"

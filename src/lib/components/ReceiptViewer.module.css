@@ -1,0 +1,43 @@
+.stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+/* Laid out at the top-left; positioned by Panzoom (see receipt/viewport.ts). */
+.content {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.zoom {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-lg);
+}
+
+.zoom :global(.icon-btn) {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+}
+
+.value {
+  min-width: 46px;
+  text-align: center;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
