@@ -5,4 +5,8 @@ export type Config = { port: number, paper: Paper,
 /**
  * Whether the printer should accept jobs.
  */
-online: boolean, };
+online: boolean, 
+/**
+ * Whether to look for a new version at startup and once a day.
+ */
+checkUpdates: boolean, };

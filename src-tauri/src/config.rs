@@ -40,6 +40,8 @@ pub struct Config {
     pub paper: Paper,
     /// Whether the printer should accept jobs.
     pub online: bool,
+    /// Whether to look for a new version at startup and once a day.
+    pub check_updates: bool,
 }
 
 impl Default for Config {
@@ -48,6 +50,7 @@ impl Default for Config {
             port: DEFAULT_PORT,
             paper: Paper::default(),
             online: true,
+            check_updates: true,
         }
     }
 }

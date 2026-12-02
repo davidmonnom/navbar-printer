@@ -4,7 +4,7 @@ import { api, on, type Config, type Fault, type Job, type Paper, type Status } f
 /** Must match `CAPACITY` in `src-tauri/src/jobs.rs`. */
 const MAX_JOBS = 100;
 
-const INITIAL_CONFIG: Config = { port: 8008, paper: "80mm", online: true };
+const INITIAL_CONFIG: Config = { port: 8008, paper: "80mm", online: true, checkUpdates: true };
 const INITIAL_STATUS: Status = {
   online: false,
   port: 8008,

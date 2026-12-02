@@ -17,6 +17,13 @@ pub fn show(app: &AppHandle) {
     }
 }
 
+/// "Check for Updates…" menu entries: the answer shows in the main window.
+pub fn check_for_updates(app: &AppHandle) {
+    show(app);
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { crate::updater::check(&app, true).await });
+}
+
 pub fn hide(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.hide();

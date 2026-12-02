@@ -15,6 +15,7 @@ mod jobs;
 mod printer;
 mod state;
 mod ui;
+mod updater;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -48,11 +49,16 @@ pub fn run() {
             Some(vec![AUTOSTART_ARG]),
         ))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             commands::get_snapshot,
             commands::update_config,
             commands::set_online,
             commands::set_simulation,
+            commands::set_check_updates,
+            commands::get_update_state,
+            commands::check_for_updates,
+            commands::install_update,
             commands::clear_jobs,
             commands::save_receipt_image,
             commands::open_main_window,
@@ -61,6 +67,7 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             app.manage(AppState::new(config::load(&handle)));
+            app.manage(updater::Updates::default());
             #[cfg(target_os = "macos")]
             app.set_menu(ui::menu::create(&handle)?)?;
             ui::popover::create(&handle)?;
@@ -72,6 +79,7 @@ pub fn run() {
             } else {
                 ui::window::show(&handle);
             }
+            updater::spawn_periodic_checks(handle.clone());
             tauri::async_runtime::spawn(async move {
                 Printer::sync(&handle).await;
             });

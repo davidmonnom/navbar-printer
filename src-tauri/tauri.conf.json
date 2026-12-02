@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Navbar Printer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "com.navbarprinter.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -43,6 +43,15 @@
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "11.0"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA5M0NBQTY1M0U4QjIzNDUKUldSRkk0cytaYW84Q1hIQlZmSW5vekMwRFlvN2IyZnBXTjVhR2YxYkVIbC9jZ2dPNmdIK2FwOUgK",
+      "endpoints": [
+        "https://github.com/davidmonnom/navbar-printer/releases/latest/download/latest.json"
+      ]
     }
   }
 }

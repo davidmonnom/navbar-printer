@@ -12,7 +12,8 @@ use crate::{
     jobs::Job,
     printer::{simulation::Fault, Printer, Status},
     state::AppState,
-    ui,
+    ui, updater,
+    updater::{UpdateState, Updates},
 };
 
 #[derive(Serialize, TS)]
@@ -58,6 +59,31 @@ pub async fn set_online(app: AppHandle, online: bool) -> Result<Status> {
 #[tauri::command]
 pub fn set_simulation(app: AppHandle, fault: Option<Fault>) -> Status {
     Printer::simulate(&app, fault)
+}
+
+#[tauri::command]
+pub fn set_check_updates(app: AppHandle, enabled: bool) -> Result<()> {
+    let config = app
+        .state::<AppState>()
+        .update_config(|c| c.check_updates = enabled);
+    config::save(&app, &config)?;
+    let _ = app.emit(events::CONFIG, &config);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn get_update_state(updates: State<'_, Updates>) -> UpdateState {
+    updates.state()
+}
+
+#[tauri::command]
+pub async fn check_for_updates(app: AppHandle) {
+    updater::check(&app, true).await;
+}
+
+#[tauri::command]
+pub async fn install_update(app: AppHandle) {
+    updater::install(&app).await;
 }
 
 #[tauri::command]

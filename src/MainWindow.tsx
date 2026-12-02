@@ -8,6 +8,7 @@ import { SettingsDialog } from "./lib/components/SettingsDialog";
 import { SimulateMenu } from "./lib/components/SimulateMenu";
 import { TicketList } from "./lib/components/TicketList";
 import { TicketView } from "./lib/components/TicketView";
+import { UpdateBanner } from "./lib/components/UpdateBanner";
 import { Welcome } from "./lib/components/Welcome";
 import { FAULTS, printerAddress } from "./lib/format";
 import { usePrinter } from "./lib/usePrinter";
@@ -49,6 +50,8 @@ export function MainWindow() {
           </button>
         </div>
       </header>
+
+      <UpdateBanner />
 
       {printer.status.error && (
         <div className={styles.banner} role="alert">

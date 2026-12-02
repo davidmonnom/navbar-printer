@@ -133,6 +133,13 @@ npm run tauri dev       # run the app with hot reload
 npm run tauri build     # .app/.dmg on macOS, .deb/.rpm/.AppImage on Linux
 ```
 
+`tauri build` also signs the update bundles, so it needs the updater private
+key (see _Publish a release_). Without it, skip the update bundles:
+
+```bash
+npm run tauri build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
 Send a test ticket:
 
 ```bash
@@ -160,7 +167,26 @@ The printer answers on `http://<address>:<port>/cgi-bin/epos/service.cgi`
 
 3. The **Release** workflow builds the macOS `.dmg` (universal) and the Linux
    `.AppImage`, `.deb` and `.rpm`, and attaches them to a draft release.
-4. Review the draft on GitHub and publish it.
+4. Review the draft on GitHub and publish it. Installed apps see the new
+   version within a day (or right away with _Check for Updates…_): drafts and
+   pre-releases are not offered.
+
+#### Automatic updates
+
+The app reads `latest.json` from the latest published release
+(`plugins.updater` in `src-tauri/tauri.conf.json`) and only installs bundles
+signed with the updater key. The workflow signs them with two repository
+secrets:
+
+| Secret                               | Value                                        |
+| ------------------------------------ | -------------------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`          | Content of `~/.ssh/tauri-navbar-printer.key` |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | The key's password                           |
+
+The key pair was made with
+`npx tauri signer generate -w ~/.ssh/tauri-navbar-printer.key`. Keep the
+private key and its password safe: if they are lost, installed apps can no
+longer update and users must reinstall by hand.
 
 The macOS app is ad-hoc signed but not notarized. Notarizing it needs an Apple
 Developer account and its certificates as repository secrets (see the

@@ -60,6 +60,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, "last", "Show Last Ticket", true, None::<&str>)?,
             &MenuItem::with_id(app, "open", "Open Navbar Printer", true, None::<&str>)?,
+            &MenuItem::with_id(app, "update", "Check for Updates…", true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, "quit", "Quit Navbar Printer", true, None::<&str>)?,
         ],
@@ -91,6 +92,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "last" => popover::toggle(app),
             "open" => window::show(app),
+            "update" => window::check_for_updates(app),
             "quit" => app.exit(0),
             id => {
                 if let Some(id) = id.strip_prefix(SIMULATE) {

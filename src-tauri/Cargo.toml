@@ -1,6 +1,6 @@
 [package]
 name = "navbar-printer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Epson ePOS-Print printer simulator"
 edition = "2021"
 
@@ -30,6 +30,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["net", "sync", "time"] }
 tower-http = { version = "0.7", features = ["cors"] }
 ts-rs = "12"
+tauri-plugin-updater = "2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt", "test-util"] }

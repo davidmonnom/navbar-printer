@@ -9,8 +9,9 @@ import type { Job } from "./bindings/Job";
 import type { Paper } from "./bindings/Paper";
 import type { Snapshot } from "./bindings/Snapshot";
 import type { Status } from "./bindings/Status";
+import type { UpdateState } from "./bindings/UpdateState";
 
-export type { Config, Fault, Job, Paper, Snapshot, Status };
+export type { Config, Fault, Job, Paper, Snapshot, Status, UpdateState };
 export type { Segment } from "./bindings/Segment";
 
 export const api = {
@@ -24,6 +25,12 @@ export const api = {
   saveReceiptImage: (id: number) => invoke<string>("save_receipt_image", { id }),
   openMainWindow: () => invoke<void>("open_main_window"),
   quitApp: () => invoke<void>("quit_app"),
+  setCheckUpdates: (enabled: boolean) => invoke<void>("set_check_updates", { enabled }),
+  updateState: () => invoke<UpdateState>("get_update_state"),
+  /** Result arrives as an `update` event. */
+  checkForUpdates: () => invoke<void>("check_for_updates"),
+  /** Restarts the app once installed; failures arrive as an `update` event. */
+  installUpdate: () => invoke<void>("install_update"),
   /** Whether the app opens (in the tray) when the user logs in. */
   openAtLogin: () => autostart.isEnabled(),
   setOpenAtLogin: (enabled: boolean) => (enabled ? autostart.enable() : autostart.disable()),
@@ -34,6 +41,7 @@ interface EventPayloads {
   config: Config;
   job: Job;
   cleared: null;
+  update: UpdateState;
 }
 
 export function on<E extends keyof EventPayloads>(

@@ -8,6 +8,7 @@ use tauri::{
 
 const CLOSE_WINDOW: &str = "close-window";
 const QUIT: &str = "quit-app";
+const CHECK_UPDATES: &str = "check-updates";
 
 pub fn create(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let sep = || PredefinedMenuItem::separator(app);
@@ -17,6 +18,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         true,
         &[
             &PredefinedMenuItem::about(app, Some("About Navbar Printer"), None)?,
+            &MenuItem::with_id(app, CHECK_UPDATES, "Check for Updates…", true, None::<&str>)?,
             &sep()?,
             &PredefinedMenuItem::hide(app, None)?,
             &PredefinedMenuItem::hide_others(app, None)?,
@@ -56,6 +58,7 @@ pub fn on_event(app: &AppHandle, event: &MenuEvent) {
     match event.id().as_ref() {
         CLOSE_WINDOW => super::window::hide(app),
         QUIT => app.exit(0),
+        CHECK_UPDATES => super::window::check_for_updates(app),
         _ => {}
     }
 }

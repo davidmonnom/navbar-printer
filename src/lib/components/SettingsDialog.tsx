@@ -1,7 +1,9 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { getVersion } from "@tauri-apps/api/app";
 import { api, type Paper } from "../api";
+import { useUpdate } from "../useUpdate";
 import type { Printer } from "../usePrinter";
 import styles from "./SettingsDialog.module.css";
 
@@ -102,6 +104,7 @@ function SettingsForm({ printer, onClose }: Omit<Props, "open">) {
       </div>
 
       <OpenAtLogin />
+      <Updates printer={printer} />
 
       {error && <p className={`small ${styles.error}`}>{error}</p>}
 
@@ -150,5 +153,54 @@ function OpenAtLogin() {
         onChange={(e) => toggle(e.currentTarget.checked)}
       />
     </label>
+  );
+}
+
+/** Automatic update checks, applied right away like "Open at login". */
+function Updates({ printer }: { printer: Printer }) {
+  const [enabled, setEnabled] = useState(printer.config.checkUpdates);
+  const [version, setVersion] = useState<string>();
+  const update = useUpdate();
+
+  useEffect(() => {
+    getVersion().then(setVersion, () => {});
+  }, []);
+
+  const toggle = async (value: boolean) => {
+    setEnabled(value);
+    try {
+      await api.setCheckUpdates(value);
+    } catch (e) {
+      setEnabled(!value);
+      toast.error(`Could not change this setting: ${e}`);
+    }
+  };
+
+  return (
+    <div className={styles.updates}>
+      <label className={styles.toggle}>
+        <span>
+          <strong>Check for updates automatically</strong>
+          <small className="muted">
+            {version ? `You have version ${version}.` : "Look for a new version every day."}
+          </small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          checked={enabled}
+          onChange={(e) => toggle(e.currentTarget.checked)}
+        />
+      </label>
+      <button
+        type="button"
+        className="btn btn-sm"
+        disabled={update.state === "checking" || update.state === "installing"}
+        onClick={() => api.checkForUpdates()}
+      >
+        {update.state === "checking" ? "Checking…" : "Check now"}
+      </button>
+    </div>
   );
 }

@@ -27,7 +27,11 @@ const job = (id: number): Job => ({
 
 /** Fake backend answering the commands used by the hook. */
 function mockBackend(jobs: Job[] = []) {
-  const snapshot: Snapshot = { config: { port: 8008, paper: "58mm", online: true }, status, jobs };
+  const snapshot: Snapshot = {
+    config: { port: 8008, paper: "58mm", online: true, checkUpdates: true },
+    status,
+    jobs,
+  };
   mockIPC(
     (cmd, args) => {
       switch (cmd) {

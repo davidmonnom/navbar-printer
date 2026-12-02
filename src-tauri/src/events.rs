@@ -8,3 +8,5 @@ pub const CONFIG: &str = "config";
 pub const JOB: &str = "job";
 /// No payload: the job history was cleared.
 pub const CLEARED: &str = "cleared";
+/// Payload: `UpdateState`.
+pub const UPDATE: &str = "update";
