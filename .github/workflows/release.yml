@@ -1,6 +1,10 @@
 # Builds the installers and attaches them to a draft GitHub Release.
-# Start it by pushing a version tag:  git tag v0.1.0 && git push origin v0.1.0
+# Start it by pushing a version tag:  git tag v0.2.0 && git push origin v0.2.0
 # (or run it by hand from the Actions tab). Review the draft, then publish it.
+#
+# The draft is created once, before the builds: when each build job created
+# its own, a release ended up split in two drafts, each with half the files
+# and its own latest.json.
 name: Release
 
 on:
@@ -12,7 +16,45 @@ permissions:
   contents: write
 
 jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.release.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the app version
+        run: echo "VERSION=$(node -p 'require("./src-tauri/tauri.conf.json").version')" >> "$GITHUB_ENV"
+
+      - name: Create the draft release
+        id: release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.startsWith("refs/tags/")
+              ? context.ref.slice("refs/tags/".length)
+              : `v${process.env.VERSION}`;
+            const { data } = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: tag,
+              target_commitish: context.sha,
+              name: `Navbar Printer ${tag}`,
+              body: [
+                "Download the file for your system below.",
+                "",
+                "- **macOS** (Apple Silicon and Intel): the `_universal.dmg` file",
+                "- **Linux**: `.AppImage` (any distro), `.deb` (Ubuntu/Debian) or `.rpm` (Fedora)",
+                "",
+                "On macOS, run this once after moving the app to Applications:",
+                '`xattr -cr "/Applications/Navbar Printer.app"`',
+              ].join("\n"),
+              draft: true,
+            });
+            return data.id;
+
   build:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
@@ -50,27 +92,18 @@ jobs:
 
       - run: npm ci
 
+      # Uploads the installers to the draft. Also signs the update bundles and
+      # adds this platform to latest.json, which installed apps read to find
+      # new versions (see plugins.updater in tauri.conf.json).
       # The macOS app is not notarized (no Apple Developer account); it is
       # ad-hoc signed (see bundle.macOS in tauri.conf.json). See the README
       # for the one-time command users run after installing it.
-      # Signs the update bundles and publishes latest.json, which installed
-      # apps read to find new versions (see plugins.updater in tauri.conf.json).
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          releaseId: ${{ needs.create-release.outputs.id }}
           includeUpdaterJson: true
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseName: Navbar Printer ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseBody: |
-            Download the file for your system below.
-
-            - **macOS** (Apple Silicon and Intel): the `_universal.dmg` file
-            - **Linux**: `.AppImage` (any distro), `.deb` (Ubuntu/Debian) or `.rpm` (Fedora)
-
-            On macOS, run this once after moving the app to Applications:
-            `xattr -cr "/Applications/Navbar Printer.app"`
-          releaseDraft: true
           args: ${{ matrix.args }}
