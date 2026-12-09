@@ -98,7 +98,7 @@ jobs:
       # The macOS app is not notarized (no Apple Developer account); it is
       # ad-hoc signed (see bundle.macOS in tauri.conf.json). See the README
       # for the one-time command users run after installing it.
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
