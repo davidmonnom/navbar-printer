@@ -28,7 +28,7 @@ jobs:
 
       - name: Create the draft release
         id: release
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const tag = context.ref.startsWith("refs/tags/")
